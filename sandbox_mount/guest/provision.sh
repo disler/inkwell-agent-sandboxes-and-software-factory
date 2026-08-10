@@ -80,7 +80,7 @@ TMPL="sandbox_mount/guest/models.json.tmpl"
 mkdir -p "$HOME/.pi/agent"
 
 models_json="$(cat "$TMPL")"
-# The template ships apiKey "env:OPENROUTER_API_KEY". pi only sees that variable
+# The template ships apiKey "$OPENROUTER_API_KEY". pi only sees that variable
 # when its parent exported it — true for ADWs (uv run + dotenv), not true for a
 # bare `ssh <vm> 'pi --list-models'`, which is exactly what the health gate runs.
 # So bake the runtime key in when .env has one.
@@ -90,10 +90,10 @@ if [[ -f .env ]]; then
              | tail -n 1 | sed -E 's/^[^=]*=//; s/^["'"'"']//; s/["'"'"']$//' || true)"
 fi
 if [[ -n "$api_key" ]]; then
-  models_json="${models_json//env:OPENROUTER_API_KEY/$api_key}"   # bash substitution, never argv
+  models_json="${models_json//\$OPENROUTER_API_KEY/$api_key}"     # bash substitution, never argv
   say "runtime key baked in from .env"
 else
-  say "no OPENROUTER_API_KEY in .env — leaving the env: placeholder (pi will need it exported)"
+  say "no OPENROUTER_API_KEY in .env — leaving the \$OPENROUTER_API_KEY placeholder (pi will need it exported)"
 fi
 printf '%s\n' "$models_json" > "$HOME/.pi/agent/models.json"
 chmod 600 "$HOME/.pi/agent/models.json"                            # it holds a live key
