@@ -102,7 +102,11 @@ teardown RUN_ID *FLAGS:
     # ── 2. artifacts ------------------------------------------------------------
     if [ "$VM_ALIVE" = 1 ]; then
         mkdir -p "$ART"
-        TAR_TMP=$(mktemp -t "sbx-$RUN_ID")
+        # Trailing X's are REQUIRED by GNU coreutils mktemp. BSD/macOS `-t` treats
+        # the argument as a bare prefix and appends its own randomness, so this
+        # worked there and hard-failed on Linux with "too few X's in template" —
+        # at step 2, before revoke and destroy, leaving a billing VM and a live key.
+        TAR_TMP=$(mktemp -t "sbx-$RUN_ID.XXXXXX")
         # One round trip, and `ls -d` filters to what actually exists so a run that
         # died before writing app_docs/ is not an error.
         ssh "${SSH_OPTS[@]}" "$VM".exe.xyz \
