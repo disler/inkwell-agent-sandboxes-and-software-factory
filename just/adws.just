@@ -29,8 +29,12 @@ prompt *ARGS:
     uv run adws/adw_prompt.py --config {{config}} "$@"
 
 # pick the agent by name: just ask scout "where does auth live"
+# `shift` drops $1 (AGENT) and leaves exactly what "${@:2}" selected. That slice
+# is a bash/zsh extension: a mod inherits no `set shell`, so these recipes run
+# under just's default `sh` — bash-in-sh-mode on macOS (which accepts it), dash
+# on Linux and in the sandbox image (which fails with "Bad substitution").
 ask AGENT *ARGS:
-    uv run adws/adw_prompt.py --config {{config}} --agent {{AGENT}} "${@:2}"
+    shift; uv run adws/adw_prompt.py --config {{config}} --agent {{AGENT}} "$@"
 
 # read-only recon
 scout *ARGS:
