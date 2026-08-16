@@ -34,7 +34,7 @@ reap *FLAGS:
     [ -n "${OPENROUTER_PROVISIONING_KEY:-}" ] || { echo "!! OPENROUTER_PROVISIONING_KEY unset — cannot list or delete keys"; exit 1; }
 
     umask 077   # these temp files hold key hashes; not secrets, but not public either
-    TMPD=$(mktemp -d -t sbx-reap)
+    TMPD=$(mktemp -d -t sbx-reap.XXXXXX)   # trailing X's required by GNU mktemp; macOS -t needs none
     trap 'rm -rf "$TMPD"' EXIT
 
     # UNVERIFIED: whether GET /keys paginates past some page size. Observed 4 keys
