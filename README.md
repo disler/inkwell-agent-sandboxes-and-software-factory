@@ -42,11 +42,18 @@ Once oriented, you operate the whole system by talking to the agent. Two skills 
 ### Manual Install
 
 ```bash
-cp .env.sample .env                  # add OPENROUTER_PROVISIONING_KEY (host-only, never leaves)
+cp .env.sample .env                  # add only the keys for the paths you will run
 cd apps/inkwell && bun install       # app deps
-just sbx manage doctor               # six-check preflight: ssh, key, helpers, rates, adw layer
+cd ../..
+just local setup                     # local ADWs: private Pi registry + catalog proof
+just sbx manage doctor               # sandbox path: ssh, provisioning key, helpers, rates
 just inkwell test                    # 30 tests green = the payload works
 ```
+
+`just local setup` and sandbox provisioning call the same registry installer.
+It reads only `OPENROUTER_API_KEY`, writes `~/.pi/agent/models.json` atomically
+with mode `0600`, and checks that a model declared by the repository actually
+appears in `pi --list-models`. It never reads the host-only provisioning key.
 
 ### Required Tech
 

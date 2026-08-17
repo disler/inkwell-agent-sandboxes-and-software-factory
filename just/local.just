@@ -15,12 +15,29 @@
 set shell := ["zsh", "-ic"]
 set working-directory := '..'
 set positional-arguments
+set dotenv-load
 
 export SHELL_SESSIONS_DISABLE := "1"
+
+model_probe := env_var_or_default("SSSF_LOCAL_MODEL_PROBE", "deepseek/deepseek-v4-flash-0731")
 
 # list the local commands
 default:
     @just --list local
+
+# Install the same private Pi registry used by sandbox provisioning, then prove
+# one declared custom model actually appears in Pi's merged catalog.
+setup:
+    python3 sandbox_mount/pi_models.py install --env-file .env
+    python3 sandbox_mount/pi_models.py check --expected-model {{model_probe}}
+
+# Read-only host preflight for local ADWs. It checks content and mode, not only
+# file existence; pi exits zero for several unusable catalog states.
+doctor:
+    python3 sandbox_mount/pi_models.py check --expected-model {{model_probe}}
+
+test:
+    python3 -m unittest discover -s sandbox_mount/tests -p 'test_pi_models.py'
 
 # Claude Code orchestrator — reads the sssf overview, then handles your ask
 cc:

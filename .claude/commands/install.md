@@ -70,6 +70,7 @@ Optional (only for a host-side orchestrator via `just local`; the VM image alrea
 - `.env` exists.
 - Rosters present: list `adws/adw_sssf_config/*.yaml` (expect five: default, deepestseek, frontier, open-weights, top-speed).
 - Model registry present: `sandbox_mount/guest/models.json.tmpl` exists and each model carries a full four-field `cost` block (a partial block drops the whole roster). `just sbx manage doctor` also asserts this.
+- Local ADW registry (when `pi` is installed): run `just local setup`. It uses the same installer as sandbox provisioning, reads only `OPENROUTER_API_KEY`, writes `~/.pi/agent/models.json` with mode `0600`, and proves a declared model appears in Pi's merged catalog.
 - Skills present: `.claude/skills/sssf/SKILL.md` and `.claude/skills/sssf-sandbox-orchestrator/SKILL.md`.
 
 ### Step 5 — Verify Readiness (never start anything)
@@ -77,6 +78,7 @@ Optional (only for a host-side orchestrator via `just local`; the VM image alrea
 - Versions: `bun --version`, `uv --version`, `just --version`, `git --version`.
 - Namespaces resolve: `just --list inkwell adw sbx obs local` (each lists).
 - App suite green: `just inkwell test` (30 tests — this exits, it does not serve).
+- Local registry helper green: `just local test`. When `pi` is installed and local ADWs are wanted, `just local doctor` must also pass.
 - sbx preflight (only if `OPENROUTER_PROVISIONING_KEY` is set and `ssh exe.dev` is reachable): `just sbx manage doctor` — the six-check host preflight, ends with `sbx doctor: OK`. If the key is blank, mark this `skipped (mount-only)`, not failed.
 
 ### Step 6 — Report
@@ -87,6 +89,7 @@ Print a status table with `ok` / `warn` / `skip` / `fail` for every check above,
 claude                 # then /prime to orient on all three tiers
 just inkwell run       # boot the app on :4501
 just inkwell test      # the 30-test suite the factory runs
+just local setup       # install + verify the host Pi registry for local ADWs
 just sbx manage doctor # host preflight (needs the provisioning key)
 just sbx mount my-task # stand up a throwaway VM -> running factory (billable; your call)
 ```

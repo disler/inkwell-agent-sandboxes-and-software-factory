@@ -77,28 +77,10 @@ command -v just >/dev/null 2>&1 || { echo "[provision] just not on PATH after in
 step "4/9 pi models.json"
 TMPL="sandbox_mount/guest/models.json.tmpl"
 [[ -f "$TMPL" ]] || { echo "[provision] missing ${TMPL}" >&2; exit 1; }
-mkdir -p "$HOME/.pi/agent"
-
-models_json="$(cat "$TMPL")"
-# The template ships apiKey "env:OPENROUTER_API_KEY". pi only sees that variable
-# when its parent exported it — true for ADWs (uv run + dotenv), not true for a
-# bare `ssh <vm> 'pi --list-models'`, which is exactly what the health gate runs.
-# So bake the runtime key in when .env has one.
-api_key=""
-if [[ -f .env ]]; then
-  api_key="$(grep -E '^[[:space:]]*(export[[:space:]]+)?OPENROUTER_API_KEY=' .env \
-             | tail -n 1 | sed -E 's/^[^=]*=//; s/^["'"'"']//; s/["'"'"']$//' || true)"
-fi
-if [[ -n "$api_key" ]]; then
-  models_json="${models_json//env:OPENROUTER_API_KEY/$api_key}"   # bash substitution, never argv
-  say "runtime key baked in from .env"
-else
-  say "no OPENROUTER_API_KEY in .env — leaving the env: placeholder (pi will need it exported)"
-fi
-printf '%s\n' "$models_json" > "$HOME/.pi/agent/models.json"
-chmod 600 "$HOME/.pi/agent/models.json"                            # it holds a live key
-unset models_json api_key
-say "wrote $HOME/.pi/agent/models.json ($(grep -c '"id"' "$HOME/.pi/agent/models.json" || true) models)"
+python3 sandbox_mount/pi_models.py install \
+  --template "$TMPL" \
+  --env-file .env \
+  --output "$HOME/.pi/agent/models.json"
 
 # ── 5. bun install ───────────────────────────────────────────────────────────
 step "5/9 bun install"
